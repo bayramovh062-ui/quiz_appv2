@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistem dizaynı – Test bankı</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--tx:#18202f;--mu:#667085;--bd:#dde2ee;--pr:#2f5bd8;--ok:#15803d;--okb:#e3f6e9;--no:#c0262d;--nob:#fde8e8;--sh:0 2px 12px rgba(20,30,60,.07)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f141d;--card:#18202e;--tx:#e8ecf5;--mu:#93a0b8;--bd:#2b3548;--pr:#6f93ff;--ok:#4ade80;--okb:#12301f;--no:#ff7b80;--nob:#3a1a1d;--sh:none}}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;padding:0 14px 40px}
+.w{max-width:760px;margin:0 auto;padding-top:24px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:22px;box-shadow:var(--sh);margin-bottom:14px}
+h1{margin:0 0 4px;font-size:26px}h2{margin:0 0 12px;font-size:20px}.mu{color:var(--mu);font-size:14px}
+input{width:100%;padding:13px 14px;font-size:16px;border:1.5px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);margin:12px 0 6px}
+input:focus{outline:none;border-color:var(--pr)}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1.5px solid var(--bd);background:var(--card);color:var(--tx);padding:10px 16px}
+button:hover:not(:disabled){border-color:var(--pr)}button:disabled{opacity:.45;cursor:not-allowed}
+.pr{background:var(--pr);border-color:var(--pr);color:#fff}.pr:hover:not(:disabled){filter:brightness(1.08)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.modes button{padding:18px;text-align:left}.modes b{display:block;font-size:18px;margin-bottom:4px}
+.err{color:var(--no);font-size:14px;min-height:20px}
+.bar{height:8px;background:var(--bd);border-radius:6px;overflow:hidden;margin:10px 0}.bar i{display:block;height:100%;background:var(--pr)}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.q{font-size:19px;font-weight:600;margin:6px 0 16px}
+.op{display:flex;gap:12px;width:100%;text-align:left;margin-bottom:9px;padding:13px 14px;align-items:flex-start}
+.op b{flex:0 0 26px;height:26px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:13px}
+.op.ok{background:var(--okb);border-color:var(--ok)}.op.ok b{background:var(--ok);color:#fff}
+.op.no{background:var(--nob);border-color:var(--no)}.op.no b{background:var(--no);color:#fff}
+.fb{margin-top:12px;padding:12px 14px;border-radius:10px;font-weight:600}.fb.ok{background:var(--okb);color:var(--ok)}.fb.no{background:var(--nob);color:var(--no)}
+.fb small{display:block;font-weight:400;color:var(--tx);margin-top:4px;font-size:15px}
+.nav{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(34px,1fr));gap:5px;margin-top:12px;max-height:240px;overflow:auto}
+.grid button{padding:5px 0;font-size:12px;border-radius:6px}.grid .g1{background:var(--okb);border-color:var(--ok)}.grid .g0{background:var(--nob);border-color:var(--no)}.grid .cur{outline:2px solid var(--pr)}
+.sc{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}.sc div{text-align:center;padding:14px;border-radius:12px;background:var(--bg)}.sc b{display:block;font-size:30px}
+.sc .a b{color:var(--ok)}.sc .b b{color:var(--no)}
+.wr{border-top:1px solid var(--bd);padding:14px 0}.wr p{margin:4px 0}.r{color:var(--no)}.g{color:var(--ok)}
+summary{cursor:pointer;font-weight:600}
+@media(max-width:520px){.modes{grid-template-columns:1fr}}
+</style></head><body><div class="w" id="app"></div>
+<script src="data/q1.js"></script><script src="data/q2.js"></script><script src="data/q3.js"></script><script src="data/q4.js"></script>
+<script>
+const DATA=window.QDATA||[];
+const byId=Object.fromEntries(DATA.map(q=>[q.id,q])),LET='ABCDE',$=s=>document.querySelector(s),app=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S=null,KEY='quizv2_state';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
+const clear=()=>{try{localStorage.removeItem(KEY)}catch(e){}};
+function items(ids,mode){const r=mode==='random';return(r?shuf(ids):ids).map(id=>({id,perm:r?shuf(LET.split('')):LET.split('')}))}
+function start(name,mode){S={name,mode,items:items(DATA.map(q=>q.id),mode),ans:{},i:0,phase:'quiz',round:1};save();render()}
+const answered=()=>S.items.filter(it=>S.ans[it.id]).length;
+const isOk=it=>S.ans[it.id]===byId[it.id].answer;
+function render(){!S?home():S.phase==='quiz'?quiz():result()}
+function home(){
+ if(DATA.length<400){app.innerHTML=`<div class="card"><h2>Suallar yüklənmədi</h2><p>data/ qovluğundakı q1.js … q4.js faylları tam olmalıdır (tapılan sual sayı: ${DATA.length}).</p></div>`;return}
+ const old=load();
+ app.innerHTML=`<div class="card"><h1>Sistem dizaynı – Test bankı</h1><div class="mu">İNFT 317 · ${DATA.length} sual · 5 variant</div>
+ <input id="nm" placeholder="Ad və soyad" autocomplete="name" value="${esc(old?old.name:'')}"><div class="err" id="er"></div>
+ <div class="modes"><button data-m="normal"><b>Normal mod</b><span class="mu">Suallar və variantlar sənəddəki kimi (1 → ${DATA.length})</span></button>
+ <button data-m="random"><b>Random mod</b><span class="mu">Suallar və variantların yeri qarışdırılır</span></button></div>
+ ${old&&old.phase?`<p><button class="pr" id="rs">Yarımçıq testi davam et (${esc(old.name)} · ${Object.keys(old.ans).length}/${old.items.length})</button></p>`:''}</div>`;
+ app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const n=$('#nm').value.trim().replace(/\s+/g,' ');if(n.split(' ').length<2||n.length<4){$('#er').textContent='Zəhmət olmasa ad və soyadınızı tam daxil edin.';return}start(n,b.dataset.m)});
+ if($('#rs'))$('#rs').onclick=()=>{S=old;render()};
+}
+function quiz(){
+ const it=S.items[S.i],q=byId[it.id],a=S.ans[it.id],n=S.items.length,done=answered();
+ const ops=it.perm.map((o,k)=>{const c=!a?'':o===q.answer?'ok':o===a?'no':'';return`<button class="op ${c}" data-o="${o}" ${a?'disabled':''}><b>${LET[k]}</b><span>${esc(q.options[o])}</span></button>`}).join('');
+ const dl=o=>LET[it.perm.indexOf(o)];
+ const fb=!a?'':a===q.answer?`<div class="fb ok">✓ Düzdür!</div>`:`<div class="fb no">✗ Səhvdir<small>Düzgün cavab: <b>${dl(q.answer)}) ${esc(q.options[q.answer])}</b></small></div>`;
+ const grid=S.items.map((x,k)=>`<button class="${S.ans[x.id]?(isOk(x)?'g1':'g0'):''} ${k===S.i?'cur':''}" data-g="${k}">${k+1}</button>`).join('');
+ app.innerHTML=`<div class="card"><div class="top"><div><b>${esc(S.name)}</b> <span class="mu">· ${S.mode==='random'?'Random':'Normal'} mod${S.round>1?' · Səhvlərin təkrarı':''}</span></div><button id="hm">Çıxış</button></div>
+ <div class="bar"><i style="width:${done/n*100}%"></i></div><div class="mu">Sual ${S.i+1} / ${n} · Cavablandırılıb: ${done} · Qalıb: ${n-done}</div></div>
+ <div class="card"><div class="mu">Sənəddə №${q.id}</div><div class="q">${S.i+1}. ${esc(q.q)}</div>${ops}${fb}
+ <div class="nav"><button id="pv" ${S.i?'':'disabled'}>← Əvvəlki</button>
+ ${S.i<n-1?`<button class="pr" id="nx">Növbəti →</button>`:`<button class="pr" id="fn" ${done<n?'disabled':''}>Yekunlaşdır</button>`}</div>
+ ${done===n&&S.i<n-1?`<p style="text-align:right;margin:12px 0 0"><button class="pr" id="fn">Yekunlaşdır</button></p>`:''}
+ ${done<n&&S.i===n-1?`<p class="err">Hələ ${n-done} sual cavabsızdır. <a href="#" id="un">Cavabsız suala get</a></p>`:''}</div>
+ <div class="card"><details><summary>Bütün suallar (naviqasiya)</summary><div class="grid">${grid}</div></details></div>`;
+ app.querySelectorAll('.op').forEach(b=>b.onclick=()=>{S.ans[it.id]=b.dataset.o;save();quiz()});
+ const go=k=>{S.i=k;save();quiz();scrollTo(0,0)};
+ $('#pv').onclick=()=>go(S.i-1);if($('#nx'))$('#nx').onclick=()=>go(S.i+1);
+ app.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(+b.dataset.g));
+ if($('#un'))$('#un').onclick=e=>{e.preventDefault();go(S.items.findIndex(x=>!S.ans[x.id]))};
+ if($('#fn'))$('#fn').onclick=()=>{S.phase='result';save();render();scrollTo(0,0)};
+ $('#hm').onclick=()=>{S.phase='quiz';save();const k=S;S=null;home();S=null;}
+}
+function notify(p){try{fetch('/api/notify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)}).catch(()=>{})}catch(e){}}
+function result(){
+ const n=S.items.length,wrong=S.items.filter(x=>!isOk(x)),ok=n-wrong.length,pc=Math.round(ok/n*100);
+ const list=wrong.map(it=>{const q=byId[it.id],dl=o=>LET[it.perm.indexOf(o)],mine=S.ans[it.id];
+  return`<div class="wr"><p><b>№${q.id}.</b> ${esc(q.q)}</p><p class="r">✗ Sizin cavab: ${dl(mine)}) ${esc(q.options[mine])}</p><p class="g">✓ Düzgün cavab: ${dl(q.answer)}) ${esc(q.options[q.answer])}</p></div>`}).join('');
+ if(!S.sent){S.sent=1;save();notify({name:S.name,mode:S.mode,round:S.round,total:n,correct:ok,wrong:wrong.length,wrongIds:wrong.map(x=>x.id)})}
+ app.innerHTML=`<div class="card"><h1>Nəticə</h1><div class="mu">${esc(S.name)} · ${S.mode==='random'?'Random':'Normal'} mod${S.round>1?' · Səhvlərin təkrarı':''}</div>
+ <div class="sc"><div class="a"><b>${ok}</b>Düz</div><div class="b"><b>${wrong.length}</b>Səhv</div><div><b>${pc}%</b>Nəticə</div></div>
+ <div class="bar"><i style="width:${pc}%"></i></div>
+ ${wrong.length?`<button class="pr" id="rt">Səhvləri yenidən işlə (${wrong.length})</button> `:`<p class="g"><b>🎉 Əla! Bütün suallar düzdür.</b></p>`}
+ <button id="rs">Əvvəldən başla</button> <button id="hm">Ana səhifə</button></div>
+ ${wrong.length?`<div class="card"><h2>Səhv cavablandırdığınız suallar</h2>${list}</div>`:''}`;
+ if($('#rt'))$('#rt').onclick=()=>{S={name:S.name,mode:S.mode,items:items(wrong.map(x=>x.id),S.mode),ans:{},i:0,phase:'quiz',round:S.round+1};save();render();scrollTo(0,0)};
+ $('#rs').onclick=()=>start(S.name,S.mode);$('#hm').onclick=()=>{clear();S=null;home()};
+}
+document.addEventListener('keydown',e=>{if(!S||S.phase!=='quiz'||e.target.tagName==='INPUT')return;
+ if(e.key==='ArrowRight'&&$('#nx'))$('#nx').click();if(e.key==='ArrowLeft'&&!$('#pv').disabled)$('#pv').click();
+ const k='abcde12345'.indexOf(e.key.toLowerCase());if(k>=0){const b=app.querySelectorAll('.op')[k%5];if(b&&!b.disabled)b.click()}});
+home();
+</script></body></html>
